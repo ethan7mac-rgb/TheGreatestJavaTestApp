@@ -4,8 +4,7 @@ package com.example.testproject.config;
 
 import com.example.testproject.entity.UserAccount;
 import com.example.testproject.repository.UserAccountRepository;
-import com.example.testproject.security.CsrfTokenService;
-import com.example.testproject.security.SessionAuthInterceptor;
+import com.example.testproject.security.BrowserSecurity;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -19,14 +18,14 @@ public class GlobalModelAdvice {
 
     // Stores user account repository used by this class.
     private final UserAccountRepository userAccountRepository;
-    // Stores csrf token service used by this class.
-    private final CsrfTokenService csrfTokenService;
+    // Stores the shared browser security configuration.
+    private final BrowserSecurity browserSecurity;
 
     public GlobalModelAdvice(
             UserAccountRepository userAccountRepository,
-            CsrfTokenService csrfTokenService) {
+            BrowserSecurity browserSecurity) {
         this.userAccountRepository = userAccountRepository;
-        this.csrfTokenService = csrfTokenService;
+        this.browserSecurity = browserSecurity;
     }
 
     @ModelAttribute("currentUser")
@@ -40,7 +39,7 @@ public class GlobalModelAdvice {
         }
 
         // Session IDs are stored as Long values; ignore absent or malformed attributes.
-        Object userId = session.getAttribute(SessionAuthInterceptor.SESSION_USER_ID);
+        Object userId = session.getAttribute(BrowserSecurity.SESSION_USER_ID);
         if (!(userId instanceof Long id)) {
             return null;
         }
@@ -52,6 +51,6 @@ public class GlobalModelAdvice {
     // Supply the form token under the model key used by the shared Thymeleaf fragments.
     // Implement the csrf token operation.
     public String csrfToken(HttpServletRequest request) {
-        return csrfTokenService.getOrCreateToken(request);
+        return browserSecurity.getOrCreateToken(request);
     }
 }

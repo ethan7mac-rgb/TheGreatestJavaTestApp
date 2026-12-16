@@ -4,7 +4,7 @@ package com.example.testproject.api;
 
 import com.example.testproject.entity.UserAccount;
 import com.example.testproject.repository.UserAccountRepository;
-import com.example.testproject.security.ApiJwtFilter;
+import com.example.testproject.security.ApiSecurityFilter;
 import com.example.testproject.service.BookingService;
 import com.example.testproject.service.ConcertService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -92,10 +92,10 @@ public class ApiTicketController {
         bookingService.cancel(currentAccount(request), id);
     }
 
-    // Read the username placed on the request by ApiJwtFilter after signature verification.
+    // Read the username placed on the request by ApiSecurityFilter after signature verification.
     // Implement the current account operation.
     private UserAccount currentAccount(HttpServletRequest request) {
-        Object username = request.getAttribute(ApiJwtFilter.USERNAME_ATTRIBUTE);
+        Object username = request.getAttribute(ApiSecurityFilter.USERNAME_ATTRIBUTE);
         if (!(username instanceof String verifiedUsername)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "A valid bearer token is required.");
         }

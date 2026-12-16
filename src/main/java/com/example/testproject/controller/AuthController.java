@@ -5,8 +5,7 @@ package com.example.testproject.controller;
 import com.example.testproject.entity.UserAccount;
 import com.example.testproject.form.LoginForm;
 import com.example.testproject.form.RegistrationForm;
-import com.example.testproject.security.CsrfTokenService;
-import com.example.testproject.security.SessionAuthInterceptor;
+import com.example.testproject.security.BrowserSecurity;
 import com.example.testproject.service.AccountService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -125,8 +124,8 @@ public class AuthController {
             oldSession.invalidate();
         }
         HttpSession newSession = request.getSession(true);
-        newSession.setAttribute(SessionAuthInterceptor.SESSION_USER_ID, account.getId());
-        newSession.setAttribute(CsrfTokenService.SESSION_ATTRIBUTE,
+        newSession.setAttribute(BrowserSecurity.SESSION_USER_ID, account.getId());
+        newSession.setAttribute(BrowserSecurity.CSRF_TOKEN,
                 java.util.UUID.randomUUID().toString());
     }
 }

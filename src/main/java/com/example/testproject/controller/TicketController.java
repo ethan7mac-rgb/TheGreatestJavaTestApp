@@ -5,7 +5,7 @@ package com.example.testproject.controller;
 import com.example.testproject.entity.UserAccount;
 import com.example.testproject.form.PurchaseForm;
 import com.example.testproject.repository.UserAccountRepository;
-import com.example.testproject.security.SessionAuthInterceptor;
+import com.example.testproject.security.BrowserSecurity;
 import com.example.testproject.service.BookingService;
 import com.example.testproject.service.ConcertService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -97,7 +97,7 @@ public class TicketController {
         var session = request.getSession(false);
         Object userId = session == null
                 ? null
-                : session.getAttribute(SessionAuthInterceptor.SESSION_USER_ID);
+                : session.getAttribute(BrowserSecurity.SESSION_USER_ID);
         if (!(userId instanceof Long id)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please sign in first.");
         }

@@ -2,8 +2,7 @@ package com.example.testproject.config;
 
 // This file belongs to the com.example.testproject.config package.
 
-import com.example.testproject.security.CsrfInterceptor;
-import com.example.testproject.security.SessionAuthInterceptor;
+import com.example.testproject.security.BrowserSecurity;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -14,27 +13,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    // Stores csrf interceptor used by this class.
-    private final CsrfInterceptor csrfInterceptor;
-    // Stores session auth interceptor used by this class.
-    private final SessionAuthInterceptor sessionAuthInterceptor;
+    // Stores the combined browser security interceptor.
+    private final BrowserSecurity browserSecurity;
 
-    public WebConfig(
-            CsrfInterceptor csrfInterceptor,
-            SessionAuthInterceptor sessionAuthInterceptor) {
-        this.csrfInterceptor = csrfInterceptor;
-        this.sessionAuthInterceptor = sessionAuthInterceptor;
+    public WebConfig(BrowserSecurity browserSecurity) {
+        this.browserSecurity = browserSecurity;
     }
 
     @Override
     // Implement the add interceptors operation.
     public void addInterceptors(InterceptorRegistry registry) {
-        // Check CSRF first so even public login and registration forms are protected.
-        registry.addInterceptor(csrfInterceptor);
-
-        // Only account-specific ticket workflows need a browser login.
-        registry.addInterceptor(sessionAuthInterceptor)
-                // These account-specific routes require a browser session; public pages remain accessible.
-                .addPathPatterns("/tickets/**", "/concerts/*/purchase");
+        // Register one interceptor for browser CSRF and account-session checks.
+        registry.addInterceptor(browserSecurity);
     }
 }
