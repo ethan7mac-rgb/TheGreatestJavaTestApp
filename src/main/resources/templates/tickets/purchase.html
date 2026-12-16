@@ -1,0 +1,61 @@
+<!-- Shared document comment -->
+<!DOCTYPE html>
+<!-- Define the HTML document and enable Thymeleaf template attributes. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Contain metadata and resources used by this page. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Choose tickets | Concert Ticket Hub</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<!-- Contain the visible page content. -->
+<body>
+<div th:replace="~{fragments/nav :: header}"></div>
+<!-- Group this page's main content into a labeled section. -->
+<main class="shell">
+    <!-- Group this page's main content into a labeled section. -->
+    <section class="panel wide">
+        <p class="eyebrow">Make it a night to remember</p>
+        <!-- Replace the fallback text or value with data from the server. -->
+        <h1 th:text="${concert.name}">Concert name</h1>
+        <p class="muted">
+            <!-- Replace the fallback text or value with data from the server. -->
+            <span th:text="${concert.performer.name}">Performer</span>
+            · <span th:text="${#temporals.format(concert.eventDate, 'EEEE, MMMM d, yyyy')}">Date</span>
+        </p>
+        <!-- Replace the fallback text or value with data from the server. -->
+        <p th:text="${concert.description}">Concert details</p>
+
+        <!-- Submit user input to the server. -->
+        <form th:action="@{/concerts/{id}/purchase(id=${concert.id})}"
+              th:object="${purchaseForm}" method="post">
+            <!-- Bind this input to the Thymeleaf form or server model. -->
+            <input type="hidden" name="_csrf" th:value="${_csrf}">
+            <div class="form-field">
+                <label for="ticketTypeId">Ticket type</label>
+                <select id="ticketTypeId" th:field="*{ticketTypeId}" required>
+                    <option value="">Choose a ticket type</option>
+                    <option th:each="type : ${ticketTypes}" th:value="${type.id}"
+                            th:text="|${type.name} · $${#numbers.formatDecimal(type.price, 1, 2)}|"></option>
+                </select>
+                <!-- Replace the fallback text or value with data from the server. -->
+                <span class="field-error" th:errors="*{ticketTypeId}"></span>
+            </div>
+            <div class="form-field">
+                <label for="quantity">Quantity (1–9)</label>
+                <!-- Bind this input to the Thymeleaf form or server model. -->
+                <input id="quantity" type="number" th:field="*{quantity}" min="1" max="9" required>
+                <!-- Replace the fallback text or value with data from the server. -->
+                <span class="field-error" th:errors="*{quantity}"></span>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">Confirm booking</button>
+                <!-- Build a server-aware link or action for this control. -->
+                <a class="button secondary" th:href="@{/}">Back to concerts</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

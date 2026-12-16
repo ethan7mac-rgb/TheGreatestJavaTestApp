@@ -1,0 +1,31 @@
+<!-- Shared document comment -->
+<!DOCTYPE html>
+<!-- Define the HTML document and enable Thymeleaf template attributes. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Contain metadata and resources used by this page. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Request could not be completed | Concert Ticket Hub</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<!-- Contain the visible page content. -->
+<body>
+<div th:replace="~{fragments/nav :: header}"></div>
+<!-- Group this page's main content into a labeled section. -->
+<main class="shell">
+    <!-- Group this page's main content into a labeled section. -->
+    <section class="panel">
+        <!-- Replace the fallback text or value with data from the server. -->
+        <p class="eyebrow" th:text="|Error ${status}|">Error</p>
+        <h1>We couldn't complete that request.</h1>
+        <!-- Replace the fallback text or value with data from the server. -->
+        <p th:text="${message}">Please try again.</p>
+        <!-- Replace the fallback text or value with data from the server. -->
+        <p class="muted" th:text="${path}">Request path</p>
+        <!-- Build a server-aware link or action for this control. -->
+        <a class="button" th:href="@{/}">Return to concerts</a>
+    </section>
+</main>
+</body>
+</html>

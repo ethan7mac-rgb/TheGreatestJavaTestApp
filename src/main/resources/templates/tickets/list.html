@@ -1,0 +1,77 @@
+<!-- Shared document comment -->
+<!DOCTYPE html>
+<!-- Define the HTML document and enable Thymeleaf template attributes. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Contain metadata and resources used by this page. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My tickets | Concert Ticket Hub</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<!-- Contain the visible page content. -->
+<body>
+<div th:replace="~{fragments/nav :: header}"></div>
+<!-- Group this page's main content into a labeled section. -->
+<main class="shell">
+    <div th:replace="~{fragments/messages :: messages}"></div>
+    <!-- Group this page's main content into a labeled section. -->
+    <section>
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Your account</p>
+                <h1>My tickets</h1>
+                <p class="muted">Bookings are visible only to the account that made them.</p>
+            </div>
+            <!-- Build a server-aware link or action for this control. -->
+            <a class="button" th:href="@{/}">Find a concert</a>
+        </div>
+
+        <!-- Render this block conditionally or once for each matching server value. -->
+        <div class="ticket-list" th:if="${!#lists.isEmpty(tickets)}">
+            <!-- Render this block conditionally or once for each matching server value. -->
+            <article class="ticket-row" th:each="ticket : ${tickets}">
+                <div>
+                    <!-- Replace the fallback text or value with data from the server. -->
+                    <p class="event-date" th:text="${#temporals.format(ticket.concert.eventDate, 'EEE, MMM d, yyyy')}">Date</p>
+                    <!-- Replace the fallback text or value with data from the server. -->
+                    <h3 th:text="${ticket.concert.name}">Concert name</h3>
+                    <!-- Replace the fallback text or value with data from the server. -->
+                    <p th:text="${ticket.concert.performer.name}">Performer</p>
+                    <p>
+                        <!-- Replace the fallback text or value with data from the server. -->
+                        <span th:text="${ticket.ticketType.name}">Ticket type</span>
+                        · <span th:text="${ticket.quantity}">1</span>
+                        <!-- Replace the fallback text or value with data from the server. -->
+                        <span th:text="${ticket.quantity == 1 ? 'ticket' : 'tickets'}">tickets</span>
+                    </p>
+                    <p class="price"
+                       th:text="|$${#numbers.formatDecimal(ticket.totalPrice, 1, 2)} total|">
+                        Total price
+                    </p>
+                </div>
+                <div class="form-actions">
+                    <!-- Submit user input to the server. -->
+                    <form th:if="${ticket.canCancel()}"
+                          th:action="@{/tickets/{id}/cancel(id=${ticket.id})}" method="post">
+                        <!-- Bind this input to the Thymeleaf form or server model. -->
+                        <input type="hidden" name="_csrf" th:value="${_csrf}">
+                        <button class="button danger small" type="submit">Cancel booking</button>
+                    </form>
+                    <!-- Replace the fallback text or value with data from the server. -->
+                    <span class="muted" th:unless="${ticket.canCancel()}">No longer cancellable</span>
+                </div>
+            </article>
+        </div>
+
+        <!-- Render this block conditionally or once for each matching server value. -->
+        <div class="empty-state" th:if="${#lists.isEmpty(tickets)}">
+            <h2>No tickets yet</h2>
+            <p class="muted">Your next live-music night is only a few clicks away.</p>
+            <!-- Build a server-aware link or action for this control. -->
+            <a class="button" th:href="@{/}">Explore concerts</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

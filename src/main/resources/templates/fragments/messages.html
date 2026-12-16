@@ -1,0 +1,7 @@
+<!-- Shared document comment -->
+<div th:fragment="messages" xmlns:th="http://www.thymeleaf.org">
+    <!-- Replace the fallback text or value with data from the server. -->
+    <p class="notice" th:if="${notice}" th:text="${notice}" role="status"></p>
+    <!-- Replace the fallback text or value with data from the server. -->
+    <p class="alert" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+</div>

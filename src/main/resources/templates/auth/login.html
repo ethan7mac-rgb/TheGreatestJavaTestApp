@@ -1,0 +1,54 @@
+<!-- Shared document comment -->
+<!DOCTYPE html>
+<!-- Define the HTML document and enable Thymeleaf template attributes. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Contain metadata and resources used by this page. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | Concert Ticket Hub</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<!-- Contain the visible page content. -->
+<body>
+<div th:replace="~{fragments/nav :: header}"></div>
+<!-- Group this page's main content into a labeled section. -->
+<main class="shell">
+    <!-- Group this page's main content into a labeled section. -->
+    <section class="panel">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Sign in to your account</h1>
+        <p class="muted">Your concert plans are waiting.</p>
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <!-- Submit user input to the server. -->
+        <form th:action="@{/login}" th:object="${loginForm}" method="post">
+            <!-- Bind this input to the Thymeleaf form or server model. -->
+            <input type="hidden" name="_csrf" th:value="${_csrf}">
+            <!-- Replace the fallback text or value with data from the server. -->
+            <p class="alert" th:if="${loginError}" th:text="${loginError}" role="alert"></p>
+            <div class="form-field">
+                <label for="username">Username</label>
+                <!-- Bind this input to the Thymeleaf form or server model. -->
+                <input id="username" th:field="*{username}" autocomplete="username" required>
+                <!-- Replace the fallback text or value with data from the server. -->
+                <span class="field-error" th:errors="*{username}"></span>
+            </div>
+            <div class="form-field">
+                <label for="password">Password</label>
+                <!-- Bind this input to the Thymeleaf form or server model. -->
+                <input id="password" type="password" th:field="*{password}"
+                       autocomplete="current-password" required>
+                <!-- Replace the fallback text or value with data from the server. -->
+                <span class="field-error" th:errors="*{password}"></span>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">Sign in</button>
+                <!-- Build a server-aware link or action for this control. -->
+                <a class="muted" th:href="@{/register}">New here? Create an account</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

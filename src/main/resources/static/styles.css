@@ -1,0 +1,14 @@
+/* Keep the browser's normal styling, like the original T-2 pages. */
+.error,
+.field-error {
+    color: red;
+    font-style: italic;
+}
+
+.nav-links form {
+    display: inline;
+}
+
+.nav-user {
+    margin-left: 0.5em;
+}

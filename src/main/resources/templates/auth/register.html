@@ -1,0 +1,71 @@
+<!-- Shared document comment -->
+<!DOCTYPE html>
+<!-- Define the HTML document and enable Thymeleaf template attributes. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Contain metadata and resources used by this page. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create account | Concert Ticket Hub</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<!-- Contain the visible page content. -->
+<body>
+<div th:replace="~{fragments/nav :: header}"></div>
+<!-- Group this page's main content into a labeled section. -->
+<main class="shell">
+    <!-- Group this page's main content into a labeled section. -->
+    <section class="panel">
+        <p class="eyebrow">Your next show starts here</p>
+        <h1>Create an account</h1>
+        <p class="muted">One account keeps your bookings and cancellations together.</p>
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <!-- Submit user input to the server. -->
+        <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+            <!-- Bind this input to the Thymeleaf form or server model. -->
+            <input type="hidden" name="_csrf" th:value="${_csrf}">
+            <!-- Render this block conditionally or once for each matching server value. -->
+            <div class="field-error" th:if="${#fields.hasGlobalErrors()}"
+                 th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+            <div class="form-field">
+                <label for="username">Username</label>
+                <!-- Bind this input to the Thymeleaf form or server model. -->
+                <input id="username" th:field="*{username}" autocomplete="username"
+                       minlength="4" maxlength="32" required>
+                <!-- Replace the fallback text or value with data from the server. -->
+                <span class="field-error" th:errors="*{username}"></span>
+            </div>
+            <div class="form-field">
+                <label for="email">Email address</label>
+                <!-- Bind this input to the Thymeleaf form or server model. -->
+                <input id="email" type="email" th:field="*{email}" autocomplete="email" required>
+                <!-- Replace the fallback text or value with data from the server. -->
+                <span class="field-error" th:errors="*{email}"></span>
+            </div>
+            <div class="form-field">
+                <label for="password">Password</label>
+                <!-- Bind this input to the Thymeleaf form or server model. -->
+                <input id="password" type="password" th:field="*{password}"
+                       autocomplete="new-password" minlength="8" maxlength="72" required>
+                <!-- Replace the fallback text or value with data from the server. -->
+                <span class="field-error" th:errors="*{password}"></span>
+            </div>
+            <div class="form-field">
+                <label for="passwordConfirmation">Confirm password</label>
+                <!-- Bind this input to the Thymeleaf form or server model. -->
+                <input id="passwordConfirmation" type="password" th:field="*{passwordConfirmation}"
+                       autocomplete="new-password" required>
+                <!-- Replace the fallback text or value with data from the server. -->
+                <span class="field-error" th:errors="*{passwordConfirmation}"></span>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">Create account</button>
+                <!-- Build a server-aware link or action for this control. -->
+                <a class="muted" th:href="@{/login}">Already registered? Sign in</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

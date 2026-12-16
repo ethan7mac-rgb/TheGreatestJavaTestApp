@@ -1,0 +1,122 @@
+<!-- Shared document comment -->
+<!DOCTYPE html>
+<!-- Declare this document as HTML and set English as its main language. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Contain metadata and resources used by this page. -->
+<head>
+    <!-- Use UTF-8 so common symbols and international text display correctly. -->
+    <meta charset="UTF-8">
+    <!-- Make the page fit the width of phones and other small screens. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Set the text shown in the browser tab. -->
+    <title>Discover concerts | Concert Ticket Hub</title>
+    <!-- Load the site's shared stylesheet through a Thymeleaf URL. -->
+    <link rel="stylesheet" th:href="@{/styles.css}">
+    <style>
+        /* Keep the page content a readable width and centered on large screens. */
+        .shell { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+        /* Give the introduction a little space and a subtle background. */
+        .hero { margin-block: 1.5rem; padding: 1.25rem; background: #f3f6f8; border-radius: 0.5rem; }
+        /* Place the section title and search box side by side when space allows. */
+        .section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+        /* Show concert cards in a simple responsive grid. */
+        .event-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+        /* Add a light border and spacing to each concert card. */
+        .event-card { padding: 1rem; border: 1px solid #d9e0e5; border-radius: 0.5rem; }
+        /* Separate date, card details, and booking controls visually. */
+        .event-date, .eyebrow { color: #536471; }
+        .event-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; }
+        /* Keep the search input and button together with a small gap. */
+        .search-form { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        /* Make the empty result message easy to notice. */
+        .empty-state { margin-block: 1.5rem; padding: 1rem; background: #f3f6f8; border-radius: 0.5rem; }
+        /* Add breathing room above the small footer text. */
+        .footer { margin-top: 2rem; padding-block: 1rem; color: #536471; }
+    </style>
+</head>
+<!-- Contain the visible page content. -->
+<body>
+<!-- Insert the shared navigation header defined in the fragments folder. -->
+<div th:replace="~{fragments/nav :: header}"></div>
+<!-- Wrap the main page content in a centered layout container. -->
+<main class="shell">
+    <!-- Insert any shared success or error messages for this page. -->
+    <div th:replace="~{fragments/messages :: messages}"></div>
+
+    <!-- Introduce the site and explain what a visitor can do here. -->
+    <section class="hero">
+        <!-- A short label styled as a small heading. -->
+        <p class="eyebrow">Live music, made simple</p>
+        <!-- Briefly describe how to find and book concerts. -->
+        <p>Explore upcoming shows, choose your ticket tier, and keep every booking together in one place.</p>
+    </section>
+
+    <!-- Group the upcoming concert list and label it with its heading below. -->
+    <section aria-labelledby="events-title">
+        <!-- Keep the heading and concert search controls together. -->
+        <div class="section-heading">
+            <!-- Small label and main heading for the events section. -->
+            <div>
+                <p class="eyebrow">The calendar</p>
+                <h2 id="events-title">Upcoming concerts</h2>
+            </div>
+            <!-- Submit a GET request to the home page with the search term. -->
+            <form class="search-form" method="get" th:action="@{/}" role="search">
+                <!-- Screen readers announce what the search field is for. -->
+                <label class="sr-only" for="search">Search concerts or performers</label>
+                <!-- Let visitors enter a search and retain their current query. -->
+                <input id="search" type="search" name="search" placeholder="Search events or artists"
+                       th:value="${search}" aria-label="Search concerts or performers">
+                <!-- Send the search term to the server. -->
+                <button class="button secondary" type="submit">Search</button>
+            </form>
+        </div>
+
+        <!-- Show this grid only when the server provided one or more concerts. -->
+        <div class="event-grid" th:if="${!#lists.isEmpty(concerts)}">
+            <!-- Repeat one article for every concert in the concerts collection. -->
+            <article class="event-card" th:each="concert : ${concerts}">
+                <!-- Format the concert date as weekday, month, day, and year. -->
+                <p class="event-date" th:text="${#temporals.format(concert.eventDate, 'EEE, MMM d, yyyy')}">Date</p>
+                <!-- Print the concert name, replacing the example fallback text. -->
+                <h3 th:text="${concert.name}">Concert name</h3>
+                <!-- Print the performer's name from the related performer object. -->
+                <p class="performer" th:text="${concert.performer.name}">Performer</p>
+                <!-- Print the concert description from the concert record. -->
+                <p class="description" th:text="${concert.description}">Concert details</p>
+                <!-- Group the starting price and the appropriate booking link. -->
+                <div class="event-footer">
+                    <!-- Show the price label only if a starting price is available. -->
+                    <span class="muted" th:if="${startingPrice != null}">
+                        Tickets from
+                        <!-- Format the starting price as dollars and two decimal places. -->
+                        <strong class="price"
+                                th:text="|$${#numbers.formatDecimal(startingPrice, 1, 2)}|">$0.00</strong>
+                    </span>
+                    <!-- Explain why no amount appears when the price is missing. -->
+                    <span class="muted" th:unless="${startingPrice != null}">Ticket pricing unavailable</span>
+                    <!-- Signed-in visitors can go directly to this concert's purchase page. -->
+                    <a class="button small" th:if="${currentUser != null}"
+                       th:href="@{/concerts/{id}/purchase(id=${concert.id})}">Choose tickets</a>
+                    <!-- Visitors who are signed out are sent to the login page first. -->
+                    <a class="button small" th:if="${currentUser == null}"
+                       th:href="@{/login}">Sign in to book</a>
+                </div>
+            </article>
+        </div>
+
+        <!-- Show this alternative when the list is empty or the search found nothing. -->
+        <div class="empty-state" th:if="${#lists.isEmpty(concerts)}">
+            <!-- State clearly that there are no concerts to display. -->
+            <h3>No matching upcoming concerts</h3>
+            <!-- Suggest searching again or returning later. -->
+            <p class="muted">Try another search, or check back soon for new shows.</p>
+            <!-- Link back to the home page without a search query. -->
+            <a class="button secondary" th:href="@{/}">Show all events</a>
+        </div>
+    </section>
+</main>
+<!-- A short reassurance message at the bottom of the page. -->
+<footer class="footer shell">Secure checkout &middot; Your bookings stay private to your account</footer>
+</body>
+</html>

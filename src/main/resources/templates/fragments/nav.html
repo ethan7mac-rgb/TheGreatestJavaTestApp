@@ -1,0 +1,28 @@
+<!-- Contain metadata and resources used by this page. -->
+<header class="topbar shell" th:fragment="header" xmlns:th="http://www.thymeleaf.org">
+    <!-- Build a server-aware link or action for this control. -->
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>Concert Ticket Hub</span>
+    </a>
+    <!-- Provide the site's navigation links. -->
+    <nav class="nav-links" aria-label="Main navigation">
+        <!-- Build a server-aware link or action for this control. -->
+        <a th:href="@{/}">Discover</a>
+        <!-- Build a server-aware link or action for this control. -->
+        <a th:if="${currentUser != null}" th:href="@{/tickets}">My tickets</a>
+        <!-- Replace the fallback text or value with data from the server. -->
+        <span class="nav-user" th:if="${currentUser != null}"
+              th:text="${currentUser.username}">Account</span>
+        <!-- Build a server-aware link or action for this control. -->
+        <a th:if="${currentUser == null}" th:href="@{/login}">Sign in</a>
+        <!-- Build a server-aware link or action for this control. -->
+        <a th:if="${currentUser == null}" th:href="@{/register}">Create account</a>
+        <!-- Submit user input to the server. -->
+        <form th:if="${currentUser != null}" th:action="@{/logout}" method="post">
+            <!-- Bind this input to the Thymeleaf form or server model. -->
+            <input type="hidden" name="_csrf" th:value="${_csrf}">
+            <button type="submit">Sign out</button>
+        </form>
+    </nav>
+</header>
