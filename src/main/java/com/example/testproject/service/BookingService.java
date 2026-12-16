@@ -54,6 +54,7 @@ public class BookingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose between 1 and 9 tickets.");
         }
 
+        // The concert must both exist and still be in the future to be bookable.
         if (concertRepository.findById(concertId).isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "That future concert could not be found.");
@@ -70,6 +71,7 @@ public class BookingService {
         }
         TicketType ticketType = ticketTypeRepository.findById(ticketTypeId).get();
 
+        // Save one ticket record containing the purchaser, event, selected price tier, and quantity.
         return ticketRepository.save(new Ticket(account, concert, ticketType, quantity));
     }
 

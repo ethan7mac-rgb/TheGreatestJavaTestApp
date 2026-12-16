@@ -60,11 +60,14 @@ public class JwtTokenService {
     public String issue(String subject) {
         try {
             long now = Instant.now().getEpochSecond();
+            // JWT payloads contain the username and timestamps; Base64 URL encoding makes them token-safe,
+            // but does not hide them, so the signature below is what protects their integrity.
             byte[] payloadBytes = objectMapper.writeValueAsBytes(Map.of(
                     "sub", subject,
                     "iat", now,
                     "exp", now + expirationSeconds));
             String payload = Base64.getUrlEncoder().withoutPadding().encodeToString(payloadBytes);
+            // The signature covers both header and payload so edits to either part invalidate the token.
             String unsignedToken = ENCODED_HEADER + "." + payload;
             return unsignedToken + "." + Base64.getUrlEncoder().withoutPadding()
                     .encodeToString(sign(unsignedToken));
@@ -81,11 +84,13 @@ public class JwtTokenService {
         }
 
         try {
+            // A JWT has three dot-separated pieces: header, payload, and signature.
             String[] parts = token.split("\\.", -1);
             if (parts.length != 3 || !parts[0].equals(ENCODED_HEADER)) {
                 return Optional.empty();
             }
 
+            // Re-create the signed text and compare signatures before trusting any payload claims.
             String unsignedToken = parts[0] + "." + parts[1];
             byte[] suppliedSignature = Base64.getUrlDecoder().decode(parts[2]);
             byte[] expectedSignature = sign(unsignedToken);
@@ -93,6 +98,7 @@ public class JwtTokenService {
                 return Optional.empty();
             }
 
+            // Only after the signature matches do we decode the username and expiration time.
             byte[] payloadBytes = Base64.getUrlDecoder().decode(parts[1]);
             Map<String, Object> claims = objectMapper.readValue(
                     payloadBytes, new TypeReference<>() { });
@@ -108,6 +114,7 @@ public class JwtTokenService {
             }
             String username = (String) subject;
             Number expiryTime = (Number) expiry;
+            // Reject blank identities and expired tokens before returning a username to the API filter.
             if (username.isBlank()
                     || expiryTime.longValue() <= Instant.now().getEpochSecond()) {
                 return Optional.empty();

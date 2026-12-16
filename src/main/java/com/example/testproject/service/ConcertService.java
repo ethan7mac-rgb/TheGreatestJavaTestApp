@@ -50,6 +50,7 @@ public class ConcertService {
         List<Concert> matches = new java.util.ArrayList<>();
 
         for (Concert concert : upcoming) {
+            // An empty search shows every future concert; otherwise either name may match.
             boolean concertMatches = term.isEmpty()
                     || concert.getName().toLowerCase().contains(term)
                     || concert.getPerformer().getName().toLowerCase().contains(term);
@@ -62,6 +63,7 @@ public class ConcertService {
 
     // Return the requested value.
     public Concert getUpcomingConcert(Long id) {
+        // An existing concert is still unavailable for purchase once its date is today or earlier.
         if (concertRepository.findById(id).isPresent()) {
             Concert concert = concertRepository.findById(id).get();
             if (concert.getEventDate().isAfter(LocalDate.now())) {
@@ -81,6 +83,7 @@ public class ConcertService {
     public Optional<BigDecimal> getStartingPrice() {
         BigDecimal lowestPrice = null;
         for (TicketType ticketType : getTicketTypes()) {
+            // Keep the smallest price seen so far; null means the list has no price yet.
             if (lowestPrice == null || ticketType.getPrice().compareTo(lowestPrice) < 0) {
                 lowestPrice = ticketType.getPrice();
             }

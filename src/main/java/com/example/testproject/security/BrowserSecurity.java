@@ -49,15 +49,18 @@ public class BrowserSecurity implements HandlerInterceptor {
             HttpServletRequest request,
             HttpServletResponse response,
             Object handler) throws Exception {
+        // API requests use bearer-token authentication and are not submitted as browser forms.
         if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
             return true;
         }
 
+        // Read-only requests do not change server data, so only unsafe methods need a CSRF token.
         if (!SAFE_METHODS.contains(request.getMethod()) && !hasValidCsrfToken(request)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Missing or invalid CSRF token.");
             return false;
         }
 
+        // Keep the session check limited to booking pages; browsing and account forms stay public.
         String path = request.getRequestURI().substring(request.getContextPath().length());
         boolean accountRoute = path.startsWith("/tickets/")
                 || path.equals("/tickets")
@@ -84,6 +87,7 @@ public class BrowserSecurity implements HandlerInterceptor {
             return false;
         }
         String expectedToken = (String) expected;
+        // Constant-time comparison avoids leaking how much of a guessed token was correct.
         return MessageDigest.isEqual(
                 expectedToken.getBytes(StandardCharsets.UTF_8),
                 supplied.getBytes(StandardCharsets.UTF_8));

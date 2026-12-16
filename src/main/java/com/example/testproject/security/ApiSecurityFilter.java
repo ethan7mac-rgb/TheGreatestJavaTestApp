@@ -43,6 +43,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         String path = getApplicationPath(request);
         boolean apiRequest = path.startsWith("/api/v1/");
         boolean tokenRequest = path.equals("/api/v1/auth/token");
+        // Token issuance is the one API route that must accept credentials before a JWT exists.
         if (!apiRequest || tokenRequest) {
             filterChain.doFilter(request, response);
             return;
@@ -61,7 +62,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Controllers receive only a verified username; ownership is checked from the database.
+        // Controllers receive only the verified token subject; they still load the account from the database.
         request.setAttribute(USERNAME_ATTRIBUTE, username.get());
         filterChain.doFilter(request, response);
     }
