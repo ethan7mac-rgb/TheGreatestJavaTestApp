@@ -2,9 +2,11 @@ package com.example.testproject;
 
 import com.example.testproject.entity.UserAccount;
 import com.example.testproject.entity.Concert;
+import com.example.testproject.entity.Performer;
 import com.example.testproject.entity.Ticket;
 import com.example.testproject.entity.TicketType;
 import com.example.testproject.repository.ConcertRepository;
+import com.example.testproject.repository.PerformerRepository;
 import com.example.testproject.repository.TicketRepository;
 import com.example.testproject.repository.TicketTypeRepository;
 import com.example.testproject.repository.UserAccountRepository;
@@ -20,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import java.time.LocalDate;
 
@@ -51,6 +54,9 @@ class ApplicationWebIntegrationTest {
     private ConcertRepository concertRepository;
 
     @Autowired
+    private PerformerRepository performerRepository;
+
+    @Autowired
     private TicketTypeRepository ticketTypeRepository;
 
     @Autowired
@@ -63,9 +69,22 @@ class ApplicationWebIntegrationTest {
     private ObjectMapper objectMapper;
 
     @BeforeEach
-    void createIntegrationAccount() {
+    void createIntegrationFixtures() {
         // Remove bookings first because tickets hold a foreign key to their owner.
         ticketRepository.deleteAll();
+        // Each test supplies its own catalogue data so no startup seed class is required.
+        concertRepository.deleteAll();
+        ticketTypeRepository.deleteAll();
+        performerRepository.deleteAll();
+
+        Performer performer = performerRepository.save(new Performer("Northern Lights"));
+        concertRepository.save(new Concert(
+                "Northern Lights Tour",
+                "An intimate evening of atmospheric pop and new songs.",
+                performer,
+                LocalDate.now().plusDays(7)));
+        ticketTypeRepository.save(new TicketType("Standard", new BigDecimal("39.00")));
+
         userAccountRepository.findByUsernameIgnoreCase(USERNAME)
                 .ifPresent(userAccountRepository::delete);
         userAccountRepository.save(new UserAccount(
