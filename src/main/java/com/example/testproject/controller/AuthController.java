@@ -52,7 +52,8 @@ public class AuthController {
             return "auth/login";
         }
 
-        var account = accountService.authenticate(form.getUsername(), form.getPassword());
+        java.util.Optional<UserAccount> account =
+                accountService.authenticate(form.getUsername(), form.getPassword());
         if (account.isEmpty()) {
             // The same message is used for unknown accounts, incorrect passwords,
             // and temporarily locked accounts to avoid leaking account status.

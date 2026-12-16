@@ -39,13 +39,15 @@ public class ApiAuthController {
     // Implement the token operation.
     public TokenResponse token(@Valid @RequestBody LoginRequest request) {
         // Reject invalid credentials with the same unauthorized response instead of revealing which value failed.
-        var account = accountService.authenticate(request.username(), request.password())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Login failed."));
+        java.util.Optional<com.example.testproject.entity.UserAccount> account =
+                accountService.authenticate(request.username(), request.password());
+        if (account.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Login failed.");
+        }
 
         // Include the signed token, its required Authorization scheme, and its lifetime in seconds.
         return new TokenResponse(
-                jwtTokenService.issue(account.getUsername()),
+                jwtTokenService.issue(account.get().getUsername()),
                 "Bearer",
                 jwtTokenService.getExpirationSeconds());
     }

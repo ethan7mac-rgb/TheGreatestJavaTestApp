@@ -3,6 +3,8 @@ package com.example.testproject.api;
 // This file belongs to the com.example.testproject.api package.
 
 import com.example.testproject.entity.UserAccount;
+import com.example.testproject.entity.Concert;
+import com.example.testproject.entity.Ticket;
 import com.example.testproject.repository.UserAccountRepository;
 import com.example.testproject.security.ApiSecurityFilter;
 import com.example.testproject.service.BookingService;
@@ -52,10 +54,12 @@ public class ApiTicketController {
     // Convert persistence entities to response records before JSON serialization.
     // Implement the concerts operation.
     public List<ConcertResponse> concerts() {
-        return concertService.getUpcomingConcerts("")
-                .stream()
-                .map(ConcertResponse::from)
-                .toList();
+        List<Concert> concerts = concertService.getUpcomingConcerts("");
+        List<ConcertResponse> responses = new java.util.ArrayList<>();
+        for (Concert concert : concerts) {
+            responses.add(ConcertResponse.from(concert));
+        }
+        return responses;
     }
 
     @GetMapping("/tickets")
@@ -64,9 +68,12 @@ public class ApiTicketController {
     // Implement the tickets operation.
     public List<TicketResponse> tickets(HttpServletRequest request) {
         UserAccount account = currentAccount(request);
-        return bookingService.getTickets(account).stream()
-                .map(TicketResponse::from)
-                .toList();
+        List<Ticket> tickets = bookingService.getTickets(account);
+        List<TicketResponse> responses = new java.util.ArrayList<>();
+        for (Ticket ticket : tickets) {
+            responses.add(TicketResponse.from(ticket));
+        }
+        return responses;
     }
 
     @PostMapping("/tickets")
@@ -96,12 +103,15 @@ public class ApiTicketController {
     // Implement the current account operation.
     private UserAccount currentAccount(HttpServletRequest request) {
         Object username = request.getAttribute(ApiSecurityFilter.USERNAME_ATTRIBUTE);
-        if (!(username instanceof String verifiedUsername)) {
+        if (!(username instanceof String)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "A valid bearer token is required.");
         }
+        String verifiedUsername = (String) username;
         // Re-load the account so deleted users or stale tokens cannot operate on account data.
-        return userAccountRepository.findByUsernameIgnoreCase(verifiedUsername)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "The token account no longer exists."));
+        if (userAccountRepository.findByUsernameIgnoreCase(verifiedUsername).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "The token account no longer exists.");
+        }
+        return userAccountRepository.findByUsernameIgnoreCase(verifiedUsername).get();
     }
 }

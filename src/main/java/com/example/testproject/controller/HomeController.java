@@ -28,7 +28,13 @@ public class HomeController {
             Model model) {
         model.addAttribute("search", search);
         model.addAttribute("concerts", concertService.getUpcomingConcerts(search));
-        model.addAttribute("startingPrice", concertService.getStartingPrice().orElse(null));
+        java.util.Optional<java.math.BigDecimal> startingPrice =
+                concertService.getStartingPrice();
+        if (startingPrice.isPresent()) {
+            model.addAttribute("startingPrice", startingPrice.get());
+        } else {
+            model.addAttribute("startingPrice", null);
+        }
         return "home";
     }
 }

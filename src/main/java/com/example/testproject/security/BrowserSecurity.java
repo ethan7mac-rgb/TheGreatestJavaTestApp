@@ -35,8 +35,8 @@ public class BrowserSecurity implements HandlerInterceptor {
     public String getOrCreateToken(HttpServletRequest request) {
         HttpSession session = request.getSession(true);
         Object existing = session.getAttribute(CSRF_TOKEN);
-        if (existing instanceof String token) {
-            return token;
+        if (existing instanceof String) {
+            return (String) existing;
         }
 
         String token = UUID.randomUUID().toString();
@@ -75,12 +75,17 @@ public class BrowserSecurity implements HandlerInterceptor {
     // Compare tokens without revealing timing differences from a guessed prefix.
     private boolean hasValidCsrfToken(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
-        Object expected = session == null ? null : session.getAttribute(CSRF_TOKEN);
+        Object expected = null;
+        if (session != null) {
+            expected = session.getAttribute(CSRF_TOKEN);
+        }
         String supplied = request.getParameter("_csrf");
-        return expected instanceof String expectedToken
-                && supplied != null
-                && MessageDigest.isEqual(
-                        expectedToken.getBytes(StandardCharsets.UTF_8),
-                        supplied.getBytes(StandardCharsets.UTF_8));
+        if (!(expected instanceof String) || supplied == null) {
+            return false;
+        }
+        String expectedToken = (String) expected;
+        return MessageDigest.isEqual(
+                expectedToken.getBytes(StandardCharsets.UTF_8),
+                supplied.getBytes(StandardCharsets.UTF_8));
     }
 }

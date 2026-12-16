@@ -40,11 +40,15 @@ public class GlobalModelAdvice {
 
         // Session IDs are stored as Long values; ignore absent or malformed attributes.
         Object userId = session.getAttribute(BrowserSecurity.SESSION_USER_ID);
-        if (!(userId instanceof Long id)) {
+        if (!(userId instanceof Long)) {
             return null;
         }
+        Long id = (Long) userId;
         // Resolve the ID to current database data; a deleted account yields no signed-in user.
-        return userAccountRepository.findById(id).orElse(null);
+        if (userAccountRepository.findById(id).isPresent()) {
+            return userAccountRepository.findById(id).get();
+        }
+        return null;
     }
 
     @ModelAttribute("_csrf")

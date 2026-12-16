@@ -54,14 +54,21 @@ public class BookingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose between 1 and 9 tickets.");
         }
 
-        Concert concert = concertRepository.findById(concertId)
-                .filter(item -> item.getEventDate().isAfter(LocalDate.now()))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "That future concert could not be found."));
+        if (concertRepository.findById(concertId).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "That future concert could not be found.");
+        }
+        Concert concert = concertRepository.findById(concertId).get();
+        if (!concert.getEventDate().isAfter(LocalDate.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "That future concert could not be found.");
+        }
 
-        TicketType ticketType = ticketTypeRepository.findById(ticketTypeId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Choose an available ticket type."));
+        if (ticketTypeRepository.findById(ticketTypeId).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Choose an available ticket type.");
+        }
+        TicketType ticketType = ticketTypeRepository.findById(ticketTypeId).get();
 
         return ticketRepository.save(new Ticket(account, concert, ticketType, quantity));
     }
@@ -70,9 +77,11 @@ public class BookingService {
     // Cancel the requested booking if it belongs to the current account.
     public void cancel(UserAccount account, Long ticketId) {
         // Find by both identifiers so changing a URL cannot cancel another user's ticket.
-        Ticket ticket = ticketRepository.findByIdAndUserId(ticketId, account.getId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "That ticket was not found in your account."));
+        if (ticketRepository.findByIdAndUserId(ticketId, account.getId()).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "That ticket was not found in your account.");
+        }
+        Ticket ticket = ticketRepository.findByIdAndUserId(ticketId, account.getId()).get();
 
         if (!ticket.canCancel()) {
             throw new ResponseStatusException(

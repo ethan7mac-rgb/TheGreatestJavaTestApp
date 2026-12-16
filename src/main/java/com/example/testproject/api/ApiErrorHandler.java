@@ -79,11 +79,13 @@ public class ApiErrorHandler {
         // Convert Spring's HttpStatusCode value to the standard HttpStatus enum for its reason phrase.
         HttpStatus status = HttpStatus.valueOf(exception.getStatusCode().value());
         // Set the HTTP status and create a two-property JSON response body.
+        String message = status.getReasonPhrase();
+        if (exception.getReason() != null) {
+            message = exception.getReason();
+        }
         return ResponseEntity.status(status).body(Map.of(
                 // Turn a phrase such as "Not Found" into a stable machine-friendly code: "not_found".
                 "error", status.getReasonPhrase().toLowerCase().replace(' ', '_'),
-                // Prefer the application's specific explanation; fall back to the standard status phrase
-                // when the exception did not include a reason.
-                "message", exception.getReason() == null ? status.getReasonPhrase() : exception.getReason()));
+                "message", message));
     }
 }

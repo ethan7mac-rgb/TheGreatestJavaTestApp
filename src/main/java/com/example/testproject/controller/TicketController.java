@@ -3,6 +3,7 @@ package com.example.testproject.controller;
 // This file belongs to the com.example.testproject.controller package.
 
 import com.example.testproject.entity.UserAccount;
+import com.example.testproject.entity.Concert;
 import com.example.testproject.form.PurchaseForm;
 import com.example.testproject.repository.UserAccountRepository;
 import com.example.testproject.security.BrowserSecurity;
@@ -61,7 +62,7 @@ public class TicketController {
             HttpServletRequest request,
             Model model,
             RedirectAttributes redirectAttributes) {
-        var concert = concertService.getUpcomingConcert(id);
+        Concert concert = concertService.getUpcomingConcert(id);
         if (bindingResult.hasErrors()) {
             model.addAttribute("concert", concert);
             model.addAttribute("ticketTypes", concertService.getTicketTypes());
@@ -94,15 +95,18 @@ public class TicketController {
 
     // Implement the current account operation.
     private UserAccount currentAccount(HttpServletRequest request) {
-        var session = request.getSession(false);
+        jakarta.servlet.http.HttpSession session = request.getSession(false);
         Object userId = session == null
                 ? null
                 : session.getAttribute(BrowserSecurity.SESSION_USER_ID);
-        if (!(userId instanceof Long id)) {
+        if (!(userId instanceof Long)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please sign in first.");
         }
-        return userAccountRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Your account is no longer available."));
+        Long id = (Long) userId;
+        if (userAccountRepository.findById(id).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Your account is no longer available.");
+        }
+        return userAccountRepository.findById(id).get();
     }
 }

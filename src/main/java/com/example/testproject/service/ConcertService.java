@@ -13,7 +13,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -40,23 +39,37 @@ public class ConcertService {
 
     // Return the requested value.
     public List<Concert> getUpcomingConcerts(String search) {
-        // Filtering the small teaching-project catalogue in memory also lets a
-        // single search term match either the concert or its performer.
-        String term = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
-        return concertRepository.findByEventDateAfterOrderByEventDateAsc(LocalDate.now())
-                .stream()
-                .filter(concert -> term.isEmpty()
-                        || concert.getName().toLowerCase(Locale.ROOT).contains(term)
-                        || concert.getPerformer().getName().toLowerCase(Locale.ROOT).contains(term))
-                .toList();
+        // Check the name and performer for a simple text search.
+        String term = "";
+        if (search != null) {
+            term = search.trim().toLowerCase();
+        }
+
+        List<Concert> upcoming = concertRepository
+                .findByEventDateAfterOrderByEventDateAsc(LocalDate.now());
+        List<Concert> matches = new java.util.ArrayList<>();
+
+        for (Concert concert : upcoming) {
+            boolean concertMatches = term.isEmpty()
+                    || concert.getName().toLowerCase().contains(term)
+                    || concert.getPerformer().getName().toLowerCase().contains(term);
+            if (concertMatches) {
+                matches.add(concert);
+            }
+        }
+        return matches;
     }
 
     // Return the requested value.
     public Concert getUpcomingConcert(Long id) {
-        return concertRepository.findById(id)
-                .filter(concert -> concert.getEventDate().isAfter(LocalDate.now()))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "That concert is missing or is no longer available for purchase."));
+        if (concertRepository.findById(id).isPresent()) {
+            Concert concert = concertRepository.findById(id).get();
+            if (concert.getEventDate().isAfter(LocalDate.now())) {
+                return concert;
+            }
+        }
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "That concert is missing or is no longer available for purchase.");
     }
 
     // Return the requested value.
@@ -66,8 +79,15 @@ public class ConcertService {
 
     // Return the requested value.
     public Optional<BigDecimal> getStartingPrice() {
-        return getTicketTypes().stream()
-                .map(TicketType::getPrice)
-                .min(BigDecimal::compareTo);
+        BigDecimal lowestPrice = null;
+        for (TicketType ticketType : getTicketTypes()) {
+            if (lowestPrice == null || ticketType.getPrice().compareTo(lowestPrice) < 0) {
+                lowestPrice = ticketType.getPrice();
+            }
+        }
+        if (lowestPrice == null) {
+            return Optional.empty();
+        }
+        return Optional.of(lowestPrice);
     }
 }

@@ -55,7 +55,7 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         }
 
         String token = authorization.substring("Bearer ".length()).trim();
-        var username = jwtTokenService.verify(token);
+        java.util.Optional<String> username = jwtTokenService.verify(token);
         if (username.isEmpty()) {
             writeUnauthorized(response, "The access token is invalid or expired.");
             return;

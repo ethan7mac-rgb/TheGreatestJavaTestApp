@@ -103,8 +103,12 @@ public class JwtTokenService {
             Object expiry = claims.get("exp");
 
             // Require a useful subject and a numeric expiry; malformed claims are not trusted.
-            if (!(subject instanceof String username) || username.isBlank()
-                    || !(expiry instanceof Number expiryTime)
+            if (!(subject instanceof String) || !(expiry instanceof Number)) {
+                return Optional.empty();
+            }
+            String username = (String) subject;
+            Number expiryTime = (Number) expiry;
+            if (username.isBlank()
                     || expiryTime.longValue() <= Instant.now().getEpochSecond()) {
                 return Optional.empty();
             }
